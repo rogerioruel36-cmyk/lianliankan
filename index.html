@@ -85,6 +85,7 @@
         let selectedTile = null;
         let score = 0;
         let time = 0;
+        let shufflesRemaining = 3;
         let timerInterval = null;
 
         function initGame() {
@@ -94,8 +95,11 @@
             // Reset stats
             score = 0;
             time = 0;
+            shufflesRemaining = 3;
             document.getElementById('score').textContent = score;
             document.getElementById('timer').textContent = time;
+            document.getElementById('shuffle-btn').textContent = `Shuffle (${shufflesRemaining})`;
+            document.getElementById('shuffle-btn').disabled = false;
             
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(() => {
@@ -139,7 +143,100 @@
                 }
             }
             renderBoard();
+            checkGameState();
             console.log('Game initialized with 8x8 grid');
+        }
+
+        function shuffleBoard() {
+            if (shufflesRemaining <= 0) return;
+
+            const remainingTiles = [];
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c]) {
+                        remainingTiles.push(board[r][c]);
+                    }
+                }
+            }
+
+            // Shuffle remaining tiles
+            for (let i = remainingTiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [remainingTiles[i], remainingTiles[j]] = [remainingTiles[j], remainingTiles[i]];
+            }
+
+            // Put them back
+            let index = 0;
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c]) {
+                        board[r][c] = remainingTiles[index++];
+                    }
+                }
+            }
+
+            shufflesRemaining--;
+            document.getElementById('shuffle-btn').textContent = `Shuffle (${shufflesRemaining})`;
+            if (shufflesRemaining === 0) {
+                document.getElementById('shuffle-btn').disabled = true;
+            }
+
+            renderBoard();
+            checkGameState();
+        }
+
+        function hasPossibleMoves() {
+            const tilesPositions = {};
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    const type = board[r][c];
+                    if (type) {
+                        if (!tilesPositions[type]) tilesPositions[type] = [];
+                        tilesPositions[type].push({ r, c });
+                    }
+                }
+            }
+
+            for (const type in tilesPositions) {
+                const positions = tilesPositions[type];
+                for (let i = 0; i < positions.length; i++) {
+                    for (let j = i + 1; j < positions.length; j++) {
+                        if (findPath(positions[i].r, positions[i].c, positions[j].r, positions[j].c)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function checkGameState() {
+            // Check if board is empty
+            let isEmptyBoard = true;
+            for (let r = 0; r < BOARD_SIZE; r++) {
+                for (let c = 0; c < BOARD_SIZE; c++) {
+                    if (board[r][c]) {
+                        isEmptyBoard = false;
+                        break;
+                    }
+                }
+                if (!isEmptyBoard) break;
+            }
+
+            if (isEmptyBoard) {
+                clearInterval(timerInterval);
+                alert(`You Win! Score: ${score}, Time: ${time}s`);
+                return;
+            }
+
+            if (!hasPossibleMoves()) {
+                if (shufflesRemaining > 0) {
+                    alert('No more moves! Use Shuffle to continue.');
+                } else {
+                    clearInterval(timerInterval);
+                    alert('Game Over! No more moves possible.');
+                }
+            }
         }
 
         function renderBoard() {
@@ -278,8 +375,10 @@
         document.addEventListener('matchFound', () => {
             score += 10;
             document.getElementById('score').textContent = score;
+            checkGameState();
         });
 
+        document.getElementById('shuffle-btn').onclick = shuffleBoard;
         document.getElementById('restart-btn').onclick = initGame;
         window.onload = initGame;
     </script>

@@ -4,7 +4,7 @@
   { "id": "F03", "name": "Path-finding algorithm (L-shape, Z-shape, U-shape connections)", "passes": true },
   { "id": "F04", "name": "Match detection and tile removal animation", "passes": true },
   { "id": "F05", "name": "Score counter and timer", "passes": true },
-  { "id": "F06", "name": "Shuffle button and game over detection", "passes": false },
+  { "id": "F06", "name": "Shuffle button and game over detection", "passes": true },
   { "id": "F07", "name": "Win screen and restart", "passes": false },
   { "id": "F08", "name": "Sound effects and polish", "passes": false }
 ]
