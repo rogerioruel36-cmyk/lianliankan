@@ -6,5 +6,5 @@
   { "id": "F05", "name": "Score counter and timer", "passes": true },
   { "id": "F06", "name": "Shuffle button and game over detection", "passes": true },
   { "id": "F07", "name": "Win screen and restart", "passes": true },
-  { "id": "F08", "name": "Sound effects and polish", "passes": false }
+  { "id": "F08", "name": "Sound effects and polish", "passes": true }
 ]

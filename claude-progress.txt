@@ -5,8 +5,10 @@
 - F02: Tile selection and highlight implemented.
 - F03: Path-finding algorithm (L, Z, U shapes) implemented.
 - F04: Match detection and tile removal animation implemented.
+- F05: Score counter and timer implemented.
 - F06: Shuffle button and game over detection implemented.
 - F07: Win screen and restart implemented.
+- F08: Sound effects and polish implemented.
 - Files updated: index.html, feature_list.json, claude-progress.txt.
 
 ## Log
@@ -18,3 +20,4 @@
 - 2026-03-03: Implemented F05 (Score counter and timer).
 - 2026-03-03: Implemented F06 (Shuffle button and game over detection).
 - 2026-03-03: Implemented F07 (Win screen and restart).
+- 2026-03-03: Implemented F08 (Sound effects via Web Audio API: match chime, invalid buzz, win fanfare; smoother animations, dark color scheme, hover effects).

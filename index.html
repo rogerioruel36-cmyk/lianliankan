@@ -6,103 +6,191 @@
     <title>Lianliankan Game</title>
     <style>
         :root {
-            --bg-color: #f0f2f5;
-            --tile-color: #ffffff;
-            --tile-border: #ccc;
-            --highlight-color: #ffeb3b;
+            --bg-color: #1a1a2e;
+            --board-bg: #16213e;
+            --tile-color: #0f3460;
+            --tile-border: #1a4a7a;
+            --tile-hover: #1a5276;
+            --tile-selected: #e94560;
+            --tile-selected-border: #ff6b6b;
+            --text-color: #e0e0e0;
+            --accent: #e94560;
+            --accent2: #f5a623;
+            --btn-bg: #0f3460;
+            --btn-hover: #1a4a7a;
+            --shadow: rgba(0,0,0,0.4);
         }
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
-            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             padding: 20px;
+            color: var(--text-color);
+        }
+        h1 {
+            font-size: 2.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(233,69,96,0.5);
+            margin-bottom: 10px;
         }
         #game-container {
             position: relative;
         }
         #board {
             display: grid;
-            grid-template-columns: repeat(8, 50px);
-            grid-template-rows: repeat(8, 50px);
-            gap: 5px;
-            border: 2px solid #333;
-            padding: 5px;
-            background-color: #eee;
+            grid-template-columns: repeat(8, 54px);
+            grid-template-rows: repeat(8, 54px);
+            gap: 4px;
+            border: 2px solid #0f3460;
+            padding: 8px;
+            background: var(--board-bg);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px var(--shadow), 0 0 0 1px rgba(255,255,255,0.05);
         }
         .tile {
-            width: 50px;
-            height: 50px;
-            background-color: var(--tile-color);
+            width: 54px;
+            height: 54px;
+            background: var(--tile-color);
             border: 1px solid var(--tile-border);
+            border-radius: 8px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 24px;
+            font-size: 26px;
             cursor: pointer;
             user-select: none;
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        .tile:hover:not(.empty) {
+            background: var(--tile-hover);
+            border-color: #2980b9;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.4), 0 0 12px rgba(41,128,185,0.3);
+            z-index: 5;
         }
         .tile.selected {
-            background-color: var(--highlight-color);
-            border-color: #fbc02d;
-        }
-        .tile.removing {
-            animation: fadeOut 0.3s forwards;
+            background: var(--tile-selected);
+            border-color: var(--tile-selected-border);
+            transform: translateY(-3px) scale(1.08);
+            box-shadow: 0 8px 20px rgba(233,69,96,0.5), 0 0 16px rgba(233,69,96,0.4);
             z-index: 10;
         }
-        @keyframes fadeOut {
-            from { opacity: 1; transform: scale(1); }
-            to { opacity: 0; transform: scale(1.2); }
+        .tile.removing {
+            animation: matchPop 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+            z-index: 10;
+            pointer-events: none;
+        }
+        @keyframes matchPop {
+            0%   { opacity: 1; transform: scale(1); filter: brightness(1); }
+            30%  { opacity: 1; transform: scale(1.3); filter: brightness(1.8); }
+            60%  { opacity: 0.6; transform: scale(0.9); filter: brightness(1.2); }
+            100% { opacity: 0; transform: scale(0); filter: brightness(2); }
+        }
+        .tile.invalid-shake {
+            animation: invalidShake 0.35s ease;
+        }
+        @keyframes invalidShake {
+            0%   { transform: translateX(0); }
+            20%  { transform: translateX(-5px); background: #7f1d1d; }
+            40%  { transform: translateX(5px); background: #7f1d1d; }
+            60%  { transform: translateX(-4px); }
+            80%  { transform: translateX(4px); }
+            100% { transform: translateX(0); }
         }
         .tile.empty {
             visibility: hidden;
             pointer-events: none;
         }
         #ui {
-            margin-top: 20px;
+            margin-top: 16px;
             text-align: center;
         }
-        /* Modal Styles */
+        #stats {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: #a0aec0;
+            letter-spacing: 1px;
+        }
+        #stats span {
+            color: var(--accent2);
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 22px;
+            font-size: 15px;
+            cursor: pointer;
+            background: var(--btn-bg);
+            color: var(--text-color);
+            border: 1px solid var(--tile-border);
+            border-radius: 8px;
+            margin: 0 6px;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            letter-spacing: 1px;
+        }
+        button:hover:not(:disabled) {
+            background: var(--btn-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        /* Modal */
         #modal-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.7);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(4px);
             z-index: 100;
             justify-content: center;
             align-items: center;
         }
         #modal {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 36px 48px;
+            border-radius: 16px;
             text-align: center;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to   { opacity: 1; transform: scale(1); }
         }
         #modal h2 {
             margin-top: 0;
-            color: #333;
+            font-size: 2rem;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(233,69,96,0.5);
         }
         #modal p {
             font-size: 18px;
-            margin: 20px 0;
+            margin: 16px 0 24px;
+            color: #a0aec0;
         }
         #modal button {
-            padding: 10px 20px;
+            background: var(--accent);
+            border-color: var(--accent);
             font-size: 16px;
-            cursor: pointer;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            transition: background-color 0.2s;
+            padding: 12px 28px;
         }
         #modal button:hover {
-            background-color: #45a049;
+            background: #ff6b6b;
+            border-color: #ff6b6b;
         }
     </style>
 </head>
@@ -113,9 +201,9 @@
     </div>
     <div id="ui">
         <div id="stats">
-            Score: <span id="score">0</span> | Time: <span id="timer">0</span>s
+            Score: <span id="score">0</span> &nbsp;|&nbsp; Time: <span id="timer">0</span>s
         </div>
-        <button id="shuffle-btn">Shuffle</button>
+        <button id="shuffle-btn">Shuffle (3)</button>
         <button id="restart-btn">Restart</button>
     </div>
 
@@ -128,6 +216,76 @@
     </div>
 
     <script>
+        // ── Audio ──────────────────────────────────────────────────────────────
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            return audioCtx;
+        }
+
+        function playMatchSound() {
+            const ctx = getAudioCtx();
+            const t = ctx.currentTime;
+            // Pleasant chime: two ascending notes
+            [[523.25, 0, 0.18], [659.25, 0.12, 0.18], [783.99, 0.24, 0.28]].forEach(([freq, delay, dur]) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t + delay);
+                gain.gain.setValueAtTime(0, t + delay);
+                gain.gain.linearRampToValueAtTime(0.25, t + delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+                osc.start(t + delay);
+                osc.stop(t + delay + dur + 0.05);
+            });
+        }
+
+        function playInvalidSound() {
+            const ctx = getAudioCtx();
+            const t = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(180, t);
+            osc.frequency.linearRampToValueAtTime(120, t + 0.15);
+            gain.gain.setValueAtTime(0.15, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.start(t);
+            osc.stop(t + 0.2);
+        }
+
+        function playWinSound() {
+            const ctx = getAudioCtx();
+            const t = ctx.currentTime;
+            // Fanfare: ascending arpeggio + held chord
+            const notes = [
+                [523.25, 0,    0.12],
+                [659.25, 0.1,  0.12],
+                [783.99, 0.2,  0.12],
+                [1046.5, 0.3,  0.5 ],
+                [783.99, 0.32, 0.5 ],
+                [659.25, 0.34, 0.5 ],
+            ];
+            notes.forEach(([freq, delay, dur]) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t + delay);
+                gain.gain.setValueAtTime(0, t + delay);
+                gain.gain.linearRampToValueAtTime(0.2, t + delay + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+                osc.start(t + delay);
+                osc.stop(t + delay + dur + 0.05);
+            });
+        }
+
+        // ── Game State ─────────────────────────────────────────────────────────
         const BOARD_SIZE = 8;
         const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
         let board = [];
@@ -140,11 +298,8 @@
         function initGame() {
             const boardElement = document.getElementById('board');
             boardElement.innerHTML = '';
-            
-            // Hide modal
             document.getElementById('modal-overlay').style.display = 'none';
 
-            // Reset stats
             score = 0;
             time = 0;
             shufflesRemaining = 3;
@@ -153,28 +308,24 @@
             document.getElementById('timer').textContent = time;
             document.getElementById('shuffle-btn').textContent = `Shuffle (${shufflesRemaining})`;
             document.getElementById('shuffle-btn').disabled = false;
-            
+
             if (timerInterval) clearInterval(timerInterval);
             timerInterval = setInterval(() => {
                 time++;
                 document.getElementById('timer').textContent = time;
             }, 1000);
 
-            // Create pairs
             const totalTiles = BOARD_SIZE * BOARD_SIZE;
             const tiles = [];
             for (let i = 0; i < totalTiles / 2; i++) {
                 const type = TILE_TYPES[i % TILE_TYPES.length];
                 tiles.push(type, type);
             }
-
-            // Shuffle tiles
             for (let i = tiles.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
             }
 
-            // Create board array
             board = [];
             for (let row = 0; row < BOARD_SIZE; row++) {
                 const boardRow = [];
@@ -184,7 +335,6 @@
                 board.push(boardRow);
             }
 
-            // Create DOM elements
             for (let row = 0; row < BOARD_SIZE; row++) {
                 for (let col = 0; col < BOARD_SIZE; col++) {
                     const tileDiv = document.createElement('div');
@@ -197,50 +347,35 @@
             }
             renderBoard();
             checkGameState();
-            console.log('Game initialized with 8x8 grid');
         }
 
         function shuffleBoard() {
             if (shufflesRemaining <= 0) return;
-
             const remainingTiles = [];
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c]) {
-                        remainingTiles.push(board[r][c]);
-                    }
-                }
-            }
+            for (let r = 0; r < BOARD_SIZE; r++)
+                for (let c = 0; c < BOARD_SIZE; c++)
+                    if (board[r][c]) remainingTiles.push(board[r][c]);
 
-            // Shuffle remaining tiles
             for (let i = remainingTiles.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [remainingTiles[i], remainingTiles[j]] = [remainingTiles[j], remainingTiles[i]];
             }
 
-            // Put them back
             let index = 0;
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c]) {
-                        board[r][c] = remainingTiles[index++];
-                    }
-                }
-            }
+            for (let r = 0; r < BOARD_SIZE; r++)
+                for (let c = 0; c < BOARD_SIZE; c++)
+                    if (board[r][c]) board[r][c] = remainingTiles[index++];
 
             shufflesRemaining--;
             document.getElementById('shuffle-btn').textContent = `Shuffle (${shufflesRemaining})`;
-            if (shufflesRemaining === 0) {
-                document.getElementById('shuffle-btn').disabled = true;
-            }
-
+            if (shufflesRemaining === 0) document.getElementById('shuffle-btn').disabled = true;
             renderBoard();
             checkGameState();
         }
 
         function hasPossibleMoves() {
             const tilesPositions = {};
-            for (let r = 0; r < BOARD_SIZE; r++) {
+            for (let r = 0; r < BOARD_SIZE; r++)
                 for (let c = 0; c < BOARD_SIZE; c++) {
                     const type = board[r][c];
                     if (type) {
@@ -248,17 +383,12 @@
                         tilesPositions[type].push({ r, c });
                     }
                 }
-            }
-
             for (const type in tilesPositions) {
                 const positions = tilesPositions[type];
-                for (let i = 0; i < positions.length; i++) {
-                    for (let j = i + 1; j < positions.length; j++) {
-                        if (findPath(positions[i].r, positions[i].c, positions[j].r, positions[j].c)) {
+                for (let i = 0; i < positions.length; i++)
+                    for (let j = i + 1; j < positions.length; j++)
+                        if (findPath(positions[i].r, positions[i].c, positions[j].r, positions[j].c))
                             return true;
-                        }
-                    }
-                }
             }
             return false;
         }
@@ -270,29 +400,19 @@
         }
 
         function checkGameState() {
-            // Check if board is empty
             let isEmptyBoard = true;
-            for (let r = 0; r < BOARD_SIZE; r++) {
-                for (let c = 0; c < BOARD_SIZE; c++) {
-                    if (board[r][c]) {
-                        isEmptyBoard = false;
-                        break;
-                    }
-                }
-                if (!isEmptyBoard) break;
-            }
+            for (let r = 0; r < BOARD_SIZE; r++)
+                for (let c = 0; c < BOARD_SIZE; c++)
+                    if (board[r][c]) { isEmptyBoard = false; break; }
 
             if (isEmptyBoard) {
                 clearInterval(timerInterval);
-                showModal('You Win!', `Excellent! You cleared the board.\nScore: ${score}, Time: ${time}s`);
+                playWinSound();
+                showModal('You Win! 🎉', `Excellent! Score: ${score}, Time: ${time}s`);
                 return;
             }
-
             if (!hasPossibleMoves()) {
-                if (shufflesRemaining > 0) {
-                    // We could auto-shuffle here, but let the user decide or notify them
-                    console.log('No more moves! Use Shuffle to continue.');
-                } else {
+                if (shufflesRemaining <= 0) {
                     clearInterval(timerInterval);
                     showModal('Game Over', `No more moves possible.\nFinal Score: ${score}`);
                 }
@@ -305,8 +425,7 @@
             for (let row = 0; row < BOARD_SIZE; row++) {
                 for (let col = 0; col < BOARD_SIZE; col++) {
                     const type = board[row][col];
-                    const index = row * BOARD_SIZE + col;
-                    const div = tileDivs[index];
+                    const div = tileDivs[row * BOARD_SIZE + col];
                     if (type) {
                         div.textContent = type;
                         div.classList.remove('empty');
@@ -327,18 +446,12 @@
 
         function checkLine(r1, c1, r2, c2) {
             if (r1 === r2) {
-                const minC = Math.min(c1, c2);
-                const maxC = Math.max(c1, c2);
-                for (let c = minC + 1; c < maxC; c++) {
-                    if (!isEmpty(r1, c)) return false;
-                }
+                const minC = Math.min(c1, c2), maxC = Math.max(c1, c2);
+                for (let c = minC + 1; c < maxC; c++) if (!isEmpty(r1, c)) return false;
                 return true;
             } else if (c1 === c2) {
-                const minR = Math.min(r1, r2);
-                const maxR = Math.max(r1, r2);
-                for (let r = minR + 1; r < maxR; r++) {
-                    if (!isEmpty(r, c1)) return false;
-                }
+                const minR = Math.min(r1, r2), maxR = Math.max(r1, r2);
+                for (let r = minR + 1; r < maxR; r++) if (!isEmpty(r, c1)) return false;
                 return true;
             }
             return false;
@@ -347,34 +460,28 @@
         function findPath(r1, c1, r2, c2) {
             if (board[r1][c1] !== board[r2][c2]) return false;
             if (r1 === r2 && c1 === c2) return false;
-
-            // 0 turns
             if (checkLine(r1, c1, r2, c2)) return true;
-
-            // 1 turn
             if (isEmpty(r1, c2) && checkLine(r1, c1, r1, c2) && checkLine(r1, c2, r2, c2)) return true;
             if (isEmpty(r2, c1) && checkLine(r1, c1, r2, c1) && checkLine(r2, c1, r2, c2)) return true;
-
-            // 2 turns
             for (let c = -1; c <= BOARD_SIZE; c++) {
                 if (c === c1) continue;
-                if (isEmpty(r1, c) && checkLine(r1, c1, r1, c)) {
+                if (isEmpty(r1, c) && checkLine(r1, c1, r1, c))
                     if (isEmpty(r2, c) && checkLine(r1, c, r2, c) && checkLine(r2, c, r2, c2)) return true;
-                }
             }
             for (let r = -1; r <= BOARD_SIZE; r++) {
                 if (r === r1) continue;
-                if (isEmpty(r, c1) && checkLine(r1, c1, r, c1)) {
+                if (isEmpty(r, c1) && checkLine(r1, c1, r, c1))
                     if (isEmpty(r, c2) && checkLine(r, c1, r, c2) && checkLine(r, c2, r2, c2)) return true;
-                }
             }
-
             return false;
         }
 
         function handleTileClick(row, col) {
             const currentTile = board[row][col];
             if (!currentTile) return;
+
+            // Unlock AudioContext on first user interaction
+            getAudioCtx().resume();
 
             const boardElement = document.getElementById('board');
             const tileDivs = boardElement.getElementsByClassName('tile');
@@ -386,12 +493,20 @@
                 selectedTile = null;
             } else if (selectedTile && selectedTile.type === currentTile) {
                 if (findPath(selectedTile.row, selectedTile.col, row, col)) {
-                    console.log('Match found!');
                     removeTiles(selectedTile.row, selectedTile.col, row, col);
                     selectedTile = null;
                 } else {
+                    // Invalid move: shake + buzz
+                    playInvalidSound();
                     const prevIndex = selectedTile.row * BOARD_SIZE + selectedTile.col;
-                    tileDivs[prevIndex].classList.remove('selected');
+                    const prevDiv = tileDivs[prevIndex];
+                    prevDiv.classList.remove('selected');
+                    targetDiv.classList.add('invalid-shake');
+                    prevDiv.classList.add('invalid-shake');
+                    setTimeout(() => {
+                        targetDiv.classList.remove('invalid-shake');
+                        prevDiv.classList.remove('invalid-shake');
+                    }, 400);
                     targetDiv.classList.add('selected');
                     selectedTile = { row, col, type: currentTile };
                 }
@@ -410,26 +525,25 @@
             const tileDivs = boardElement.getElementsByClassName('tile');
             const div1 = tileDivs[r1 * BOARD_SIZE + c1];
             const div2 = tileDivs[r2 * BOARD_SIZE + c2];
-            
-            // Logically remove them immediately so they can't be clicked or matched again
+
             board[r1][c1] = null;
             board[r2][c2] = null;
-            
+
+            playMatchSound();
+
             div1.classList.add('removing');
             div2.classList.add('removing');
             div1.style.pointerEvents = 'none';
             div2.style.pointerEvents = 'none';
-            
+
             setTimeout(() => {
                 div1.classList.remove('removing');
                 div2.classList.remove('removing');
                 div1.style.pointerEvents = '';
                 div2.style.pointerEvents = '';
                 renderBoard();
-                
-                // Trigger a custom event for match (useful for score/timer later)
                 document.dispatchEvent(new CustomEvent('matchFound'));
-            }, 300);
+            }, 400);
         }
 
         document.addEventListener('matchFound', () => {
