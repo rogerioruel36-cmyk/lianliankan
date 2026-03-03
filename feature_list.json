@@ -5,6 +5,6 @@
   { "id": "F04", "name": "Match detection and tile removal animation", "passes": true },
   { "id": "F05", "name": "Score counter and timer", "passes": true },
   { "id": "F06", "name": "Shuffle button and game over detection", "passes": true },
-  { "id": "F07", "name": "Win screen and restart", "passes": false },
+  { "id": "F07", "name": "Win screen and restart", "passes": true },
   { "id": "F08", "name": "Sound effects and polish", "passes": false }
 ]

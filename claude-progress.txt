@@ -6,6 +6,7 @@
 - F03: Path-finding algorithm (L, Z, U shapes) implemented.
 - F04: Match detection and tile removal animation implemented.
 - F06: Shuffle button and game over detection implemented.
+- F07: Win screen and restart implemented.
 - Files updated: index.html, feature_list.json, claude-progress.txt.
 
 ## Log
@@ -16,3 +17,4 @@
 - 2026-03-03: Implemented F04 (Match detection and removal animation).
 - 2026-03-03: Implemented F05 (Score counter and timer).
 - 2026-03-03: Implemented F06 (Shuffle button and game over detection).
+- 2026-03-03: Implemented F07 (Win screen and restart).

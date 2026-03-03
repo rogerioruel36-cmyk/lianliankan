@@ -63,6 +63,47 @@
             margin-top: 20px;
             text-align: center;
         }
+        /* Modal Styles */
+        #modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        #modal {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        #modal h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        #modal p {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        #modal button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.2s;
+        }
+        #modal button:hover {
+            background-color: #45a049;
+        }
     </style>
 </head>
 <body>
@@ -76,6 +117,14 @@
         </div>
         <button id="shuffle-btn">Shuffle</button>
         <button id="restart-btn">Restart</button>
+    </div>
+
+    <div id="modal-overlay">
+        <div id="modal">
+            <h2 id="modal-title">You Win!</h2>
+            <p id="modal-message">Score: 0, Time: 0s</p>
+            <button id="modal-restart">Play Again</button>
+        </div>
     </div>
 
     <script>
@@ -92,10 +141,14 @@
             const boardElement = document.getElementById('board');
             boardElement.innerHTML = '';
             
+            // Hide modal
+            document.getElementById('modal-overlay').style.display = 'none';
+
             // Reset stats
             score = 0;
             time = 0;
             shufflesRemaining = 3;
+            selectedTile = null;
             document.getElementById('score').textContent = score;
             document.getElementById('timer').textContent = time;
             document.getElementById('shuffle-btn').textContent = `Shuffle (${shufflesRemaining})`;
@@ -210,6 +263,12 @@
             return false;
         }
 
+        function showModal(title, message) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
         function checkGameState() {
             // Check if board is empty
             let isEmptyBoard = true;
@@ -225,16 +284,17 @@
 
             if (isEmptyBoard) {
                 clearInterval(timerInterval);
-                alert(`You Win! Score: ${score}, Time: ${time}s`);
+                showModal('You Win!', `Excellent! You cleared the board.\nScore: ${score}, Time: ${time}s`);
                 return;
             }
 
             if (!hasPossibleMoves()) {
                 if (shufflesRemaining > 0) {
-                    alert('No more moves! Use Shuffle to continue.');
+                    // We could auto-shuffle here, but let the user decide or notify them
+                    console.log('No more moves! Use Shuffle to continue.');
                 } else {
                     clearInterval(timerInterval);
-                    alert('Game Over! No more moves possible.');
+                    showModal('Game Over', `No more moves possible.\nFinal Score: ${score}`);
                 }
             }
         }
@@ -380,6 +440,7 @@
 
         document.getElementById('shuffle-btn').onclick = shuffleBoard;
         document.getElementById('restart-btn').onclick = initGame;
+        document.getElementById('modal-restart').onclick = initGame;
         window.onload = initGame;
     </script>
 </body>
