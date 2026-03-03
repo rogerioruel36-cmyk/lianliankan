@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lianliankan Game</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --tile-color: #ffffff;
+            --tile-border: #ccc;
+            --highlight-color: #ffeb3b;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        #game-container {
+            position: relative;
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+            gap: 5px;
+            border: 2px solid #333;
+            padding: 5px;
+            background-color: #eee;
+        }
+        .tile {
+            width: 50px;
+            height: 50px;
+            background-color: var(--tile-color);
+            border: 1px solid var(--tile-border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .tile.selected {
+            background-color: var(--highlight-color);
+            border-color: #fbc02d;
+        }
+        .tile.empty {
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #ui {
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>Lianliankan</h1>
+    <div id="game-container">
+        <div id="board"></div>
+    </div>
+    <div id="ui">
+        <div id="stats">
+            Score: <span id="score">0</span> | Time: <span id="timer">0</span>s
+        </div>
+        <button id="shuffle-btn">Shuffle</button>
+        <button id="restart-btn">Restart</button>
+    </div>
+
+    <script>
+        // Game state and logic will be implemented here
+        const BOARD_SIZE = 8;
+        const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
+        
+        function initGame() {
+            const boardElement = document.getElementById('board');
+            boardElement.innerHTML = '';
+            // Placeholder for F01 implementation
+            console.log('Game initialized');
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

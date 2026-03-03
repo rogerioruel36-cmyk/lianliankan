@@ -1,0 +1,9 @@
+# Project Progress: Lianliankan
+
+## Current State
+- Project initialized.
+- Files created: init.sh, feature_list.json, claude-progress.txt, index.html.
+- Initial git commit pending.
+
+## Log
+- 2026-03-03: Created project scaffold.
