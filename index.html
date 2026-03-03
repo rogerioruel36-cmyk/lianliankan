@@ -47,6 +47,14 @@
             background-color: var(--highlight-color);
             border-color: #fbc02d;
         }
+        .tile.removing {
+            animation: fadeOut 0.3s forwards;
+            z-index: 10;
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: scale(1); }
+            to { opacity: 0; transform: scale(1.2); }
+        }
         .tile.empty {
             visibility: hidden;
             pointer-events: none;
@@ -226,9 +234,30 @@
         }
 
         function removeTiles(r1, c1, r2, c2) {
+            const boardElement = document.getElementById('board');
+            const tileDivs = boardElement.getElementsByClassName('tile');
+            const div1 = tileDivs[r1 * BOARD_SIZE + c1];
+            const div2 = tileDivs[r2 * BOARD_SIZE + c2];
+            
+            // Logically remove them immediately so they can't be clicked or matched again
             board[r1][c1] = null;
             board[r2][c2] = null;
-            renderBoard();
+            
+            div1.classList.add('removing');
+            div2.classList.add('removing');
+            div1.style.pointerEvents = 'none';
+            div2.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                div1.classList.remove('removing');
+                div2.classList.remove('removing');
+                div1.style.pointerEvents = '';
+                div2.style.pointerEvents = '';
+                renderBoard();
+                
+                // Trigger a custom event for match (useful for score/timer later)
+                document.dispatchEvent(new CustomEvent('matchFound'));
+            }, 300);
         }
 
         document.getElementById('restart-btn').onclick = initGame;
