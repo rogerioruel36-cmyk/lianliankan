@@ -74,12 +74,49 @@
         // Game state and logic will be implemented here
         const BOARD_SIZE = 8;
         const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
-        
+        let board = [];
+
         function initGame() {
             const boardElement = document.getElementById('board');
             boardElement.innerHTML = '';
-            // Placeholder for F01 implementation
-            console.log('Game initialized');
+            
+            // Create pairs
+            const totalTiles = BOARD_SIZE * BOARD_SIZE;
+            const tiles = [];
+            for (let i = 0; i < totalTiles / 2; i++) {
+                const type = TILE_TYPES[i % TILE_TYPES.length];
+                tiles.push(type, type);
+            }
+
+            // Shuffle tiles
+            for (let i = tiles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+            }
+
+            // Create board array and render
+            board = [];
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                const boardRow = [];
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const type = tiles[row * BOARD_SIZE + col];
+                    boardRow.push(type);
+
+                    const tileDiv = document.createElement('div');
+                    tileDiv.className = 'tile';
+                    tileDiv.dataset.row = row;
+                    tileDiv.dataset.col = col;
+                    tileDiv.textContent = type;
+                    tileDiv.onclick = () => handleTileClick(row, col);
+                    boardElement.appendChild(tileDiv);
+                }
+                board.push(boardRow);
+            }
+            console.log('Game initialized with 8x8 grid');
+        }
+
+        function handleTileClick(row, col) {
+            console.log(`Clicked tile at ${row}, ${col}: ${board[row][col]}`);
         }
 
         window.onload = initGame;
