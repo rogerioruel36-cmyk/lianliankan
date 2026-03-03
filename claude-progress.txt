@@ -3,9 +3,11 @@
 ## Current State
 - F01: Game board rendering implemented.
 - F02: Tile selection and highlight implemented.
+- F03: Path-finding algorithm (L, Z, U shapes) implemented.
 - Files updated: index.html, feature_list.json, claude-progress.txt.
 
 ## Log
 - 2026-03-03: Created project scaffold.
 - 2026-03-03: Implemented F01 (Board rendering).
 - 2026-03-03: Implemented F02 (Tile selection).
+- 2026-03-03: Implemented F03 (Path-finding algorithm).

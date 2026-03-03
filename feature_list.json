@@ -1,7 +1,7 @@
 [
   { "id": "F01", "name": "Game board rendering (8x8 grid with tile types)", "passes": true },
   { "id": "F02", "name": "Tile selection and highlight", "passes": true },
-  { "id": "F03", "name": "Path-finding algorithm (L-shape, Z-shape, U-shape connections)", "passes": false },
+  { "id": "F03", "name": "Path-finding algorithm (L-shape, Z-shape, U-shape connections)", "passes": true },
   { "id": "F04", "name": "Match detection and tile removal animation", "passes": false },
   { "id": "F05", "name": "Score counter and timer", "passes": false },
   { "id": "F06", "name": "Shuffle button and game over detection", "passes": false },

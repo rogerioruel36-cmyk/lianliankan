@@ -71,7 +71,6 @@
     </div>
 
     <script>
-        // Game state and logic will be implemented here
         const BOARD_SIZE = 8;
         const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
         let board = [];
@@ -95,25 +94,102 @@
                 [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
             }
 
-            // Create board array and render
+            // Create board array
             board = [];
             for (let row = 0; row < BOARD_SIZE; row++) {
                 const boardRow = [];
                 for (let col = 0; col < BOARD_SIZE; col++) {
-                    const type = tiles[row * BOARD_SIZE + col];
-                    boardRow.push(type);
+                    boardRow.push(tiles[row * BOARD_SIZE + col]);
+                }
+                board.push(boardRow);
+            }
 
+            // Create DOM elements
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
                     const tileDiv = document.createElement('div');
                     tileDiv.className = 'tile';
                     tileDiv.dataset.row = row;
                     tileDiv.dataset.col = col;
-                    tileDiv.textContent = type;
                     tileDiv.onclick = () => handleTileClick(row, col);
                     boardElement.appendChild(tileDiv);
                 }
-                board.push(boardRow);
             }
+            renderBoard();
             console.log('Game initialized with 8x8 grid');
+        }
+
+        function renderBoard() {
+            const boardElement = document.getElementById('board');
+            const tileDivs = boardElement.getElementsByClassName('tile');
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const type = board[row][col];
+                    const index = row * BOARD_SIZE + col;
+                    const div = tileDivs[index];
+                    if (type) {
+                        div.textContent = type;
+                        div.classList.remove('empty');
+                    } else {
+                        div.textContent = '';
+                        div.classList.add('empty');
+                    }
+                    div.classList.remove('selected');
+                }
+            }
+        }
+
+        function isEmpty(r, c) {
+            if (r < -1 || r > BOARD_SIZE || c < -1 || c > BOARD_SIZE) return false;
+            if (r === -1 || r === BOARD_SIZE || c === -1 || c === BOARD_SIZE) return true;
+            return board[r][c] === null;
+        }
+
+        function checkLine(r1, c1, r2, c2) {
+            if (r1 === r2) {
+                const minC = Math.min(c1, c2);
+                const maxC = Math.max(c1, c2);
+                for (let c = minC + 1; c < maxC; c++) {
+                    if (!isEmpty(r1, c)) return false;
+                }
+                return true;
+            } else if (c1 === c2) {
+                const minR = Math.min(r1, r2);
+                const maxR = Math.max(r1, r2);
+                for (let r = minR + 1; r < maxR; r++) {
+                    if (!isEmpty(r, c1)) return false;
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function findPath(r1, c1, r2, c2) {
+            if (board[r1][c1] !== board[r2][c2]) return false;
+            if (r1 === r2 && c1 === c2) return false;
+
+            // 0 turns
+            if (checkLine(r1, c1, r2, c2)) return true;
+
+            // 1 turn
+            if (isEmpty(r1, c2) && checkLine(r1, c1, r1, c2) && checkLine(r1, c2, r2, c2)) return true;
+            if (isEmpty(r2, c1) && checkLine(r1, c1, r2, c1) && checkLine(r2, c1, r2, c2)) return true;
+
+            // 2 turns
+            for (let c = -1; c <= BOARD_SIZE; c++) {
+                if (c === c1) continue;
+                if (isEmpty(r1, c) && checkLine(r1, c1, r1, c)) {
+                    if (isEmpty(r2, c) && checkLine(r1, c, r2, c) && checkLine(r2, c, r2, c2)) return true;
+                }
+            }
+            for (let r = -1; r <= BOARD_SIZE; r++) {
+                if (r === r1) continue;
+                if (isEmpty(r, c1) && checkLine(r1, c1, r, c1)) {
+                    if (isEmpty(r, c2) && checkLine(r, c1, r, c2) && checkLine(r, c2, r2, c2)) return true;
+                }
+            }
+
+            return false;
         }
 
         function handleTileClick(row, col) {
@@ -126,22 +202,36 @@
             const targetDiv = tileDivs[targetIndex];
 
             if (selectedTile && selectedTile.row === row && selectedTile.col === col) {
-                // Deselect if clicking the same tile
                 targetDiv.classList.remove('selected');
                 selectedTile = null;
+            } else if (selectedTile && selectedTile.type === currentTile) {
+                if (findPath(selectedTile.row, selectedTile.col, row, col)) {
+                    console.log('Match found!');
+                    removeTiles(selectedTile.row, selectedTile.col, row, col);
+                    selectedTile = null;
+                } else {
+                    const prevIndex = selectedTile.row * BOARD_SIZE + selectedTile.col;
+                    tileDivs[prevIndex].classList.remove('selected');
+                    targetDiv.classList.add('selected');
+                    selectedTile = { row, col, type: currentTile };
+                }
             } else {
-                // Remove highlight from previous selection
                 if (selectedTile) {
                     const prevIndex = selectedTile.row * BOARD_SIZE + selectedTile.col;
                     tileDivs[prevIndex].classList.remove('selected');
                 }
-
-                // Highlight new selection
                 targetDiv.classList.add('selected');
                 selectedTile = { row, col, type: currentTile };
             }
         }
 
+        function removeTiles(r1, c1, r2, c2) {
+            board[r1][c1] = null;
+            board[r2][c2] = null;
+            renderBoard();
+        }
+
+        document.getElementById('restart-btn').onclick = initGame;
         window.onload = initGame;
     </script>
 </body>
