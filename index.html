@@ -75,6 +75,7 @@
         const BOARD_SIZE = 8;
         const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
         let board = [];
+        let selectedTile = null;
 
         function initGame() {
             const boardElement = document.getElementById('board');
@@ -116,7 +117,29 @@
         }
 
         function handleTileClick(row, col) {
-            console.log(`Clicked tile at ${row}, ${col}: ${board[row][col]}`);
+            const currentTile = board[row][col];
+            if (!currentTile) return;
+
+            const boardElement = document.getElementById('board');
+            const tileDivs = boardElement.getElementsByClassName('tile');
+            const targetIndex = row * BOARD_SIZE + col;
+            const targetDiv = tileDivs[targetIndex];
+
+            if (selectedTile && selectedTile.row === row && selectedTile.col === col) {
+                // Deselect if clicking the same tile
+                targetDiv.classList.remove('selected');
+                selectedTile = null;
+            } else {
+                // Remove highlight from previous selection
+                if (selectedTile) {
+                    const prevIndex = selectedTile.row * BOARD_SIZE + selectedTile.col;
+                    tileDivs[prevIndex].classList.remove('selected');
+                }
+
+                // Highlight new selection
+                targetDiv.classList.add('selected');
+                selectedTile = { row, col, type: currentTile };
+            }
         }
 
         window.onload = initGame;
