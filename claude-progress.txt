@@ -5,6 +5,7 @@
 - F02: Tile selection and highlight implemented.
 - F03: Path-finding algorithm (L, Z, U shapes) implemented.
 - F04: Match detection and tile removal animation implemented.
+- F05: Score counter and timer implemented.
 - Files updated: index.html, feature_list.json, claude-progress.txt.
 
 ## Log
@@ -13,3 +14,4 @@
 - 2026-03-03: Implemented F02 (Tile selection).
 - 2026-03-03: Implemented F03 (Path-finding algorithm).
 - 2026-03-03: Implemented F04 (Match detection and removal animation).
+- 2026-03-03: Implemented F05 (Score counter and timer).

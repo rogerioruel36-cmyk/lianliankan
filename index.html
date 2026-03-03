@@ -83,11 +83,26 @@
         const TILE_TYPES = ['🍎', '🍌', '🍇', '🍓', '🍒', '🍍', '🥝', '🍉'];
         let board = [];
         let selectedTile = null;
+        let score = 0;
+        let time = 0;
+        let timerInterval = null;
 
         function initGame() {
             const boardElement = document.getElementById('board');
             boardElement.innerHTML = '';
             
+            // Reset stats
+            score = 0;
+            time = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('timer').textContent = time;
+            
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                time++;
+                document.getElementById('timer').textContent = time;
+            }, 1000);
+
             // Create pairs
             const totalTiles = BOARD_SIZE * BOARD_SIZE;
             const tiles = [];
@@ -259,6 +274,11 @@
                 document.dispatchEvent(new CustomEvent('matchFound'));
             }, 300);
         }
+
+        document.addEventListener('matchFound', () => {
+            score += 10;
+            document.getElementById('score').textContent = score;
+        });
 
         document.getElementById('restart-btn').onclick = initGame;
         window.onload = initGame;
